@@ -1,0 +1,78 @@
+<view class="page-shell order-detail-page">
+  <navigation-bar class="order-detail-page__navigation" title="订单详情" />
+
+  <state-view wx:if="{{missing}}" type="error" title="订单信息没有找到" description="可能已被清理，请返回订单列表查看" action-text="查看全部订单" bind:action="browseOrders" />
+
+  <block wx:else>
+    <view class="order-status-summary">
+      <view class="order-status-summary__copy">
+        <text class="order-status-summary__title brand-serif">{{statusTitle}}</text>
+        <text class="order-status-summary__description">{{statusDescription}}</text>
+      </view>
+      <status-badge label="{{order.statusLabel}}" tone="{{order.statusTone}}" />
+    </view>
+
+    <view class="fulfillment-summary">
+      <view class="fulfillment-summary__head">
+        <image class="fulfillment-summary__icon" src="{{order.fulfillmentType === 'DELIVERY' ? '/assets/icons/map-pin.png' : '/assets/icons/store.png'}}" mode="aspectFit" />
+        <view class="fulfillment-summary__copy">
+          <text class="fulfillment-summary__label">{{order.fulfillmentType === 'DELIVERY' ? '送往收货地址' : '到店自取'}}</text>
+          <text class="fulfillment-summary__address">{{addressText}}</text>
+        </view>
+      </view>
+      <text class="fulfillment-summary__note">本页展示履约事件与预计时间，不提供实时定位轨迹</text>
+    </view>
+
+    <view wx:if="{{order.fulfillmentType === 'DELIVERY' && order.status !== 'PENDING_PAYMENT' && order.status !== 'CLOSED'}}" class="courier-card">
+      <image class="courier-card__avatar" src="/assets/images/courier-avatar.jpg" mode="aspectFill" />
+      <view class="courier-card__copy">
+        <text class="courier-card__name">李师傅</text>
+        <text class="courier-card__detail">内部配送{{order.courierName ? ' · ' + order.courierName : ''}}</text>
+      </view>
+      <button wx:if="{{order.courierPhone}}" class="courier-card__button" bindtap="callCourier" hover-class="tap-active">
+        <image class="courier-card__phone-icon" src="/assets/icons/phone.png" mode="aspectFit" />
+        <text>联系配送</text>
+      </button>
+      <text wx:else class="courier-card__pending">配送员接单后可联系</text>
+    </view>
+
+    <view class="timeline-card">
+      <view wx:for="{{order.events}}" wx:key="label" class="timeline-row timeline-row--{{item.state}}">
+        <text class="timeline-row__time">{{item.time}}</text>
+        <view class="timeline-row__axis">
+          <view class="timeline-row__dot"></view>
+          <view wx:if="{{index < order.events.length - 1}}" class="timeline-row__line"></view>
+        </view>
+        <text class="timeline-row__label">{{item.label}}</text>
+      </view>
+    </view>
+
+    <view class="order-info-card">
+      <view class="order-info-card__items">
+        <image class="order-info-card__image" src="{{order.items[0].image}}" mode="aspectFill" />
+        <view class="order-info-card__copy">
+          <text class="order-info-card__summary">{{order.itemSummary}}</text>
+          <text class="order-info-card__meta">共{{order.itemCount}}件 · 实付{{order.payableText}}</text>
+        </view>
+      </view>
+      <view class="order-info-row"><text>履约方式</text><text class="order-info-row__value">{{order.fulfillmentType === 'DELIVERY' ? '外送' : '到店自取'}}</text></view>
+      <view class="order-info-row"><text>配送/取餐地址</text><text class="order-info-row__value">{{addressText}}</text></view>
+      <view class="order-info-row"><text>订单号</text><text class="order-info-row__value" selectable="true">{{order.id}}</text></view>
+      <view class="order-info-row"><text>下单时间</text><text class="order-info-row__value">{{order.createdAtText}}</text></view>
+      <view class="order-info-row"><text>支付方式</text><text class="order-info-row__value">{{order.paymentState === 'PAID' ? (remoteMode ? '微信支付' : '微信支付（开发模拟）') : '待支付'}}</text></view>
+      <view class="order-info-row"><text>餐具</text><text class="order-info-row__value">{{order.utensils}}</text></view>
+      <view wx:if="{{order.note}}" class="order-info-row"><text>备注</text><text class="order-info-row__value">{{order.note}}</text></view>
+      <view class="order-info-row order-info-row--total">
+        <text class="order-info-row__breakdown">商品{{order.itemTotalCents / 100}} + 包装{{order.packagingFeeCents / 100}} + 配送{{order.deliveryFeeCents / 100}} − 优惠{{order.discountCents / 100}}</text>
+        <text class="order-info-row__value order-info-row__total-value">{{order.payableText}}</text>
+      </view>
+    </view>
+
+    <bottom-action-bar
+      primary-text="{{order.primaryAction}}"
+      secondary-text="{{order.secondaryAction}}"
+      bind:primary="primaryAction"
+      bind:secondary="secondaryAction"
+    />
+  </block>
+</view>

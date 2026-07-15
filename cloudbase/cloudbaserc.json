@@ -1,0 +1,114 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "version": "2.0",
+  "envId": "{{env.CLOUDBASE_ENV_ID}}",
+  "functionRoot": "./functions",
+  "functions": [
+    {
+      "name": "xiyi-close-expired-orders",
+      "dir": "./functions/close-expired-orders",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 30,
+      "memorySize": 128,
+      "installDependency": false,
+      "envVariables": {
+        "API_BASE_URL": "{{env.API_BASE_URL}}",
+        "INTERNAL_JOB_TOKEN": "{{env.INTERNAL_JOB_TOKEN}}"
+      },
+      "triggers": [
+        {
+          "name": "close-expired-orders-every-minute",
+          "type": "timer",
+          "config": "0 * * * * * *"
+        }
+      ]
+    },
+    {
+      "name": "xiyi-expire-unaccepted-orders",
+      "dir": "./functions/expire-unaccepted-orders",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 30,
+      "memorySize": 128,
+      "installDependency": false,
+      "envVariables": {
+        "API_BASE_URL": "{{env.API_BASE_URL}}",
+        "INTERNAL_JOB_TOKEN": "{{env.INTERNAL_JOB_TOKEN}}"
+      },
+      "triggers": [
+        {
+          "name": "expire-unaccepted-every-minute",
+          "type": "timer",
+          "config": "15 * * * * * *"
+        }
+      ]
+    },
+    {
+      "name": "xiyi-reconcile-payments",
+      "dir": "./functions/reconcile-payments",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 60,
+      "memorySize": 128,
+      "installDependency": false,
+      "envVariables": {
+        "API_BASE_URL": "{{env.API_BASE_URL}}",
+        "INTERNAL_JOB_TOKEN": "{{env.INTERNAL_JOB_TOKEN}}"
+      },
+      "triggers": [
+        {
+          "name": "reconcile-payments-every-five-minutes",
+          "type": "timer",
+          "config": "30 0/5 * * * * *"
+        }
+      ]
+    },
+    {
+      "name": "xiyi-process-wechat-operations",
+      "dir": "./functions/process-wechat-operations",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 30,
+      "memorySize": 128,
+      "installDependency": false,
+      "envVariables": {
+        "API_BASE_URL": "{{env.API_BASE_URL}}",
+        "INTERNAL_JOB_TOKEN": "{{env.INTERNAL_JOB_TOKEN}}"
+      },
+      "triggers": [
+        {
+          "name": "process-wechat-operations-every-minute",
+          "type": "timer",
+          "config": "45 * * * * * *"
+        }
+      ]
+    }
+  ],
+  "framework": {
+    "name": "xiyi-platform",
+    "plugins": {
+      "api": {
+        "use": "@cloudbase/framework-plugin-container",
+        "inputs": {
+          "serviceName": "xiyi-api",
+          "servicePath": "/",
+          "localPath": "../",
+          "dockerfilePath": "./cloudbase/run/Dockerfile",
+          "buildDir": "./",
+          "containerPort": 3000,
+          "isPublic": true,
+          "mode": "high-availability",
+          "cpu": 1,
+          "mem": 2,
+          "minNum": 1,
+          "maxNum": 10,
+          "policyType": "cpu",
+          "policyThreshold": 60,
+          "initialDelaySeconds": 20,
+          "bumpVersion": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+<view class="page-shell privacy-page">
+  <navigation-bar class="privacy-page__navigation" title="协议与隐私" />
+
+  <view class="privacy-intro">
+    <image class="privacy-intro__icon" src="/assets/icons/shield-check-paper.png" mode="aspectFit" />
+    <view class="privacy-intro__copy">
+      <text class="brand-serif">把你的信息用在该用的地方</text>
+      <text>以下为开发隔离环境中的首发版本说明，正式上线前将由运营主体与法律顾问复核。</text>
+    </view>
+  </view>
+
+  <view id="service" class="document-section">
+    <text class="document-section__title brand-serif">希夷客栈点餐服务协议</text>
+    <text class="document-section__updated">更新日期：2026年7月15日</text>
+
+    <text class="document-section__heading">一、服务范围</text>
+    <text class="document-section__body">希夷客栈小程序提供门店商品浏览、购物车、即时外送、到店自取、订单查询及售后联系服务。早餐预约、会员积分、优惠券钱包、周卡、发票、收藏与评价不属于首发服务。</text>
+
+    <text class="document-section__heading">二、商品与报价</text>
+    <text class="document-section__body">商品按个计价。库存、价格、门店满减、包装费和配送费以提交订单时服务端返回的报价为准。商品可能因当日售罄而无法购买。</text>
+
+    <text class="document-section__heading">三、订单与支付</text>
+    <text class="document-section__body">创建订单后，未支付库存默认保留10分钟。客户端支付结果仅用于页面提示，最终支付状态以支付平台通知及服务端查单结果为准。</text>
+
+    <text class="document-section__heading">四、履约与取消</text>
+    <text class="document-section__body">支付成功后订单进入待接单。门店拒单或超时未接单时，将按原支付路径发起全额退款。顾客可在门店接单前取消；接单后的退款由管理员依据实际制作与履约情况处理。</text>
+
+    <text class="document-section__heading">五、配送说明</text>
+    <text class="document-section__body">外送由门店内部配送人员完成。页面展示预计时间与履约事件，不承诺实时骑手定位。超出配送范围的地址无法提交外送订单。</text>
+  </view>
+
+  <view id="privacy" class="document-section">
+    <text class="document-section__title brand-serif">希夷客栈隐私指引</text>
+    <text class="document-section__updated">更新日期：2026年7月15日</text>
+
+    <text class="document-section__heading">一、我们收集的信息</text>
+    <text class="document-section__body">游客浏览和加购不需要登录。进入结算时，正式版本会通过微信静默登录建立会话；仅在履约确有需要时申请手机号。外送订单需要联系人、联系电话和收货地址。</text>
+
+    <text class="document-section__heading">二、信息用途</text>
+    <text class="document-section__body">上述信息仅用于创建订单、支付核验、门店联系、制作配送、售后退款、安全风控和依法履行交易记录义务。我们不会强制读取实时定位。</text>
+
+    <text class="document-section__heading">三、存储与保护</text>
+    <text class="document-section__body">业务数据将存储在受控的云端环境，购物车及必要的页面偏好会保存在本机缓存中。密钥、支付证书和应用密钥不会写入客户端或代码仓库。</text>
+
+    <text class="document-section__heading">四、你的权利</text>
+    <text class="document-section__body">你可以在“我的—收货地址”中查看、修改或删除地址，也可以通过客服联系运营方。账号注销入口位于“我的”页面；正式版本会在核验未完成订单和售后事项后处理注销请求。</text>
+
+    <text class="document-section__heading">五、第三方能力</text>
+    <text class="document-section__body">正式版本可能使用微信登录、微信支付、微信地址和订阅消息能力。只有在你主动操作或授权后才会调用相应能力，并遵循微信平台的隐私保护要求。</text>
+  </view>
+
+  <text class="privacy-footer">如对协议或隐私处理有疑问，请通过“我的—联系客服”与希夷客栈联系。</text>
+</view>

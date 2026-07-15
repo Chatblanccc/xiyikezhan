@@ -1,0 +1,21 @@
+<view class="order-card" bindtap="openOrder" hover-class="tap-active">
+  <view class="order-card__header">
+    <view class="order-card__store">
+      <image class="order-card__store-icon" src="/assets/icons/store.png" mode="aspectFit" />
+      <text>{{order.storeName}}</text>
+    </view>
+    <status-badge label="{{order.statusLabel}}" tone="{{order.statusTone}}" />
+  </view>
+  <view class="order-card__previews">
+    <image wx:for="{{order.previewImages}}" wx:key="*this" class="order-card__preview" src="{{item}}" mode="aspectFill" lazy-load="true" />
+  </view>
+  <text class="order-card__summary">{{order.itemSummary}}</text>
+  <view class="order-card__total">
+    <text>共{{order.itemCount}}件</text>
+    <text class="order-card__price">实付 {{order.payableText}}</text>
+  </view>
+  <view class="order-card__actions">
+    <button class="order-card__button order-card__button--secondary" style="min-width:180rpx;height:76rpx;margin:0;padding:0 24rpx;line-height:1;" data-stop="true" catchtap="secondaryAction" hover-class="tap-active">{{order.secondaryAction}}</button>
+    <button class="order-card__button order-card__button--primary" style="min-width:180rpx;height:76rpx;margin:0;padding:0 24rpx;line-height:1;" data-stop="true" catchtap="primaryAction" hover-class="tap-active">{{order.primaryAction}}</button>
+  </view>
+</view>

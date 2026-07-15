@@ -1,0 +1,78 @@
+<view class="page-shell home-page">
+  <navigation-bar title="希夷客栈" subtitle="一笼手作，一席烟火" title-align="left" back="{{false}}" />
+
+  <view class="store-line">{{store.name}} · {{storeStatusText}} · 约{{store.estimatedMinutes}}分钟</view>
+
+  <view class="hero">
+    <image class="hero__image" src="/assets/images/hero-morning.jpg" mode="aspectFill" />
+    <view class="hero__shade"></view>
+    <text class="hero__eyebrow">晨光现蒸 · 今日第一笼</text>
+    <view class="hero__copy">
+      <text class="hero__title brand-serif">晨起一笼鲜</text>
+      <text class="hero__note">每日5:30和面，现包现蒸</text>
+    </view>
+    <button class="hero__button" style="width:148rpx;min-width:148rpx;height:76rpx;margin:0;padding:0;line-height:1;" bindtap="scrollToMenu" hover-class="tap-active">去尝鲜</button>
+  </view>
+
+  <view class="fulfillment-switch">
+    <button class="fulfillment-switch__item {{fulfillmentType === 'DELIVERY' ? 'fulfillment-switch__item--active' : ''}}" style="min-width:0;height:72rpx;margin:0;padding:0;line-height:1;" data-type="DELIVERY" bindtap="switchFulfillment">外送</button>
+    <button class="fulfillment-switch__item {{fulfillmentType === 'PICKUP' ? 'fulfillment-switch__item--active' : ''}}" style="min-width:0;height:72rpx;margin:0;padding:0;line-height:1;" data-type="PICKUP" bindtap="switchFulfillment">到店自取</button>
+  </view>
+
+  <view wx:if="{{!storeCanOrder}}" class="store-notice">
+    <image class="store-notice__icon" src="/assets/icons/alert-circle.png" mode="aspectFit" />
+    <view class="store-notice__copy"><text>门店当前暂停接单</text><text class="store-notice__description">仍可浏览今日菜单，恢复营业后即可结算。</text></view>
+  </view>
+
+  <view id="menu" class="search-box">
+    <image class="search-box__icon" src="/assets/icons/search.png" mode="aspectFit" />
+    <input class="search-box__input" value="{{searchText}}" bindinput="onSearchInput" placeholder="搜索鲜肉包、早餐套餐" placeholder-class="search-box__placeholder" />
+    <button wx:if="{{searchText}}" class="search-box__clear" style="min-width:72rpx;height:64rpx;margin:0;padding:0 0 0 18rpx;line-height:1;" bindtap="clearSearch">清除</button>
+  </view>
+
+  <state-view wx:if="{{loading}}" type="loading" title="正在揭开蒸笼" description="今日现蒸菜单马上就好" />
+  <state-view wx:elif="{{error}}" type="error" title="{{errorTitle}}" description="{{errorDescription}}" action-text="{{errorActionText}}" bind:action="retry" />
+
+  <view wx:else class="menu-layout">
+    <scroll-view class="category-rail" scroll-y enhanced show-scrollbar="{{false}}">
+      <button
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="category-rail__item {{selectedCategory === item.id ? 'category-rail__item--active' : ''}}"
+        style="width:100%;min-width:0;min-height:88rpx;margin:0;padding:12rpx 6rpx;line-height:1.35;"
+        data-id="{{item.id}}"
+        bindtap="selectCategory"
+        hover-class="tap-active"
+      >{{item.name}}</button>
+    </scroll-view>
+
+    <view class="product-list">
+      <view class="product-list__heading">
+        <text class="brand-serif">今日现蒸</text>
+        <text>售完即止</text>
+      </view>
+      <product-card
+        wx:for="{{products}}"
+        wx:key="id"
+        product="{{item}}"
+        quantity="{{item.cartQuantity}}"
+        bind:add="addProduct"
+        bind:open="openProduct"
+      />
+      <state-view wx:if="{{products.length === 0}}" type="empty" title="没有找到这款点心" description="换个关键词或分类看看" action-text="清除搜索" bind:action="clearSearch" />
+    </view>
+  </view>
+
+  <view wx:if="{{cartCount > 0}}" class="home-cart-bar" bindtap="openCart" hover-class="tap-active">
+    <view class="home-cart-bar__basket">
+      <image class="home-cart-bar__basket-icon" src="/assets/icons/shopping-basket.png" mode="aspectFit" />
+      <text class="home-cart-bar__count">{{cartCount}}</text>
+    </view>
+    <view class="home-cart-bar__total">
+      <text>合计</text>
+      <text class="home-cart-bar__price">{{cartTotalText}}</text>
+      <text class="home-cart-bar__hint">{{cartHint}}</text>
+    </view>
+    <button class="home-cart-bar__button" style="width:240rpx;min-width:240rpx;height:78rpx;margin:0;padding:0;line-height:1;">去结算</button>
+  </view>
+</view>

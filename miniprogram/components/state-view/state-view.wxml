@@ -1,0 +1,7 @@
+<view class="state-view">
+  <view wx:if="{{type === 'loading'}}" class="state-view__spinner" aria-role="alert" aria-label="加载中"></view>
+  <image wx:else class="state-view__icon" src="{{icon}}" mode="aspectFit" />
+  <text class="state-view__title">{{title}}</text>
+  <text wx:if="{{description}}" class="state-view__description">{{description}}</text>
+  <button wx:if="{{actionText}}" class="state-view__action" style="min-width:200rpx;height:80rpx;margin:30rpx 0 0;padding:0 32rpx;line-height:1;" bindtap="onAction" hover-class="tap-active">{{actionText}}</button>
+</view>

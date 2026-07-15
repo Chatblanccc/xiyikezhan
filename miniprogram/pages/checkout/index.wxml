@@ -1,0 +1,123 @@
+<view class="page-shell checkout-page">
+  <navigation-bar class="checkout-page__navigation" title="确认订单" />
+
+  <state-view
+    wx:if="{{paymentCancelled}}"
+    type="payment"
+    title="{{paymentStateTitle}}"
+    description="{{paymentStateDescription}}"
+    action-text="{{paymentActionText}}"
+    bind:action="retryPayment"
+  />
+
+  <block wx:else>
+    <state-view wx:if="{{quoteError}}" type="error" title="服务端报价失败" description="{{quoteError}}" action-text="重新报价" bind:action="loadCheckout" />
+    <state-view wx:elif="{{quoteLoading}}" type="loading" title="正在确认价格与库存" description="真实交易金额以服务端报价为准" />
+    <block wx:else>
+    <view class="checkout-mode">
+      <button class="checkout-mode__item {{fulfillmentType === 'DELIVERY' ? 'checkout-mode__item--active' : ''}}" style="min-width:0;height:72rpx;margin:0;padding:0;line-height:1;" data-type="DELIVERY" bindtap="switchFulfillment">外送</button>
+      <button class="checkout-mode__item {{fulfillmentType === 'PICKUP' ? 'checkout-mode__item--active' : ''}}" style="min-width:0;height:72rpx;margin:0;padding:0;line-height:1;" data-type="PICKUP" bindtap="switchFulfillment">到店自取</button>
+    </view>
+
+    <button wx:if="{{fulfillmentType === 'DELIVERY'}}" class="checkout-address {{!addressValid ? 'checkout-address--error' : ''}}" style="width:100%;min-width:0;min-height:166rpx;margin:0;padding:24rpx;line-height:1.5;" bindtap="openAddresses" hover-class="tap-active">
+      <image class="checkout-address__icon" src="/assets/icons/map-pin-paper.png" mode="aspectFit" />
+      <view class="checkout-address__copy">
+        <text wx:if="{{address}}" class="checkout-address__name">{{address.contactName}} {{address.phone}}</text>
+        <text wx:if="{{address}}" class="checkout-address__detail">{{addressText}}</text>
+        <text wx:else class="checkout-address__empty">填写配送地址</text>
+        <text wx:if="{{!addressValid}}" class="checkout-address__warning">请完善联系人、手机号与详细地址</text>
+      </view>
+      <image class="checkout-address__arrow" src="/assets/icons/chevron-right-paper.png" mode="aspectFit" />
+    </button>
+
+    <view wx:else class="checkout-pickup">
+      <image class="checkout-pickup__icon" src="/assets/icons/store-paper.png" mode="aspectFit" />
+      <view class="checkout-pickup__copy">
+        <text class="checkout-pickup__name">{{store.name}}</text>
+        <text class="checkout-pickup__detail">{{store.address || '门店地址待运营配置'}} · 预计{{store.estimatedMinutes}}分钟可取</text>
+      </view>
+    </view>
+
+    <view wx:if="{{fulfillmentType === 'PICKUP'}}" class="pickup-contact">
+      <label class="pickup-contact__field"><text class="pickup-contact__label">取餐人</text><input class="pickup-contact__input" value="{{pickupContactName}}" data-field="name" bindinput="onPickupContactInput" maxlength="20" placeholder="请填写真实称呼" /></label>
+      <label wx:if="{{!pickupPhoneMasked}}" class="pickup-contact__field"><text class="pickup-contact__label">手机号</text><input class="pickup-contact__input" value="{{pickupContactPhone}}" data-field="phone" bindinput="onPickupContactInput" type="number" maxlength="11" placeholder="用于取餐联系" /></label>
+      <view wx:else class="pickup-contact__bound">
+        <text class="pickup-contact__bound-label">手机号</text>
+        <text class="pickup-contact__bound-value">{{pickupPhoneMasked}} · 已授权</text>
+      </view>
+      <view wx:if="{{remoteMode}}" class="pickup-contact__authorize">
+        <text class="pickup-contact__authorize-copy">{{pickupPhoneMasked ? '需要更换手机号？' : '也可使用微信绑定手机号'}}</text>
+        <button class="pickup-contact__authorize-button" open-type="getPhoneNumber" bindgetphonenumber="onGetPhoneNumber" loading="{{bindingPhone}}" disabled="{{bindingPhone}}">
+          {{pickupPhoneMasked ? '重新授权' : '微信手机号授权'}}
+        </button>
+      </view>
+    </view>
+
+    <view class="checkout-row">
+      <image class="checkout-row__icon" src="/assets/icons/clock-3.png" mode="aspectFit" />
+      <text>取餐时间</text>
+      <text class="checkout-row__value">预计{{store.estimatedMinutes}}分钟{{fulfillmentType === 'DELIVERY' ? '送达' : '可取'}}</text>
+    </view>
+
+    <view class="checkout-card order-summary">
+      <view class="checkout-card__title">
+        <text class="brand-serif">{{store.name}}</text>
+        <text>{{lines.length}}项商品</text>
+      </view>
+      <view wx:for="{{lines}}" wx:key="productId" class="order-summary__line">
+        <image class="order-summary__image" src="{{item.product.image}}" mode="aspectFill" />
+        <view class="order-summary__copy">
+          <text class="order-summary__name">{{item.product.name}}</text>
+          <text class="order-summary__detail">按个计价 · 当日现蒸</text>
+        </view>
+        <text class="order-summary__quantity">×{{item.quantity}}</text>
+        <text class="order-summary__price">{{item.subtotalText}}</text>
+      </view>
+    </view>
+
+    <view class="checkout-card checkout-options">
+      <view class="checkout-options__line">
+        <text>门店满减</text>
+        <text class="checkout-options__discount">{{quote.discountCents > 0 ? '满25减3' : '满25元可减3元'}}</text>
+      </view>
+      <button class="checkout-options__line" style="width:100%;min-width:0;min-height:92rpx;margin:0;padding:0 24rpx;line-height:1;" bindtap="selectUtensils">
+        <text>餐具</text>
+        <view class="checkout-options__value">
+          <text>{{utensils}}</text>
+          <image class="checkout-options__arrow" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+        </view>
+      </button>
+    </view>
+
+    <view class="checkout-card checkout-options">
+      <view class="checkout-options__line">
+        <text>支付方式</text>
+        <text>{{remoteMode ? '微信支付' : '微信支付（开发模拟）'}}</text>
+      </view>
+      <view class="checkout-options__note">
+        <text class="checkout-options__note-label">备注</text>
+        <textarea class="checkout-options__note-input" value="{{note}}" bindinput="onNoteInput" maxlength="80" auto-height placeholder="口味、忌口等，最多80字" placeholder-class="checkout-options__placeholder" />
+      </view>
+    </view>
+
+    <view class="checkout-card checkout-fees">
+      <view class="checkout-fees__row"><text>商品金额</text><text class="checkout-fees__value">{{quote.itemTotalText}}</text></view>
+      <view class="checkout-fees__row"><text>包装费</text><text class="checkout-fees__value">{{quote.packagingFeeText}}</text></view>
+      <view class="checkout-fees__row"><text>配送费</text><text class="checkout-fees__value">{{quote.deliveryFeeText}}</text></view>
+      <view wx:if="{{quote.discountCents > 0}}" class="checkout-fees__row"><text>门店满减</text><text class="checkout-fees__value checkout-fees__discount">−{{quote.discountText}}</text></view>
+    </view>
+
+    <button class="checkout-agreement" style="width:100%;min-width:0;margin:0;padding:24rpx 0 10rpx;line-height:1.5;" bindtap="openPrivacy">提交即代表同意《希夷客栈点餐服务协议》</button>
+    </block>
+  </block>
+
+  <bottom-action-bar
+    wx:if="{{!paymentCancelled}}"
+    price-label="应付"
+    price-text="{{quote.payableText}}"
+    note="服务端报价为准"
+    primary-text="{{submitting ? '提交中…' : '提交订单'}}"
+    disabled="{{submitting || quoteLoading || quoteError || apiConfigError || lines.length === 0 || (remoteMode && !remoteQuoteId) || (fulfillmentType === 'DELIVERY' && (!address || !addressValid)) || (fulfillmentType === 'PICKUP' && !pickupContactValid)}}"
+    bind:primary="submitOrder"
+  />
+</view>

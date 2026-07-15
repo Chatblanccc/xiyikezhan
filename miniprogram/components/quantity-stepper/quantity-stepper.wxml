@@ -1,0 +1,9 @@
+<view class="stepper {{compact ? 'stepper--compact' : ''}} {{disabled ? 'stepper--disabled' : ''}}">
+  <button class="stepper__button stepper__button--minus {{disabled || value <= min ? 'stepper__button--disabled' : ''}}" style="width:80rpx;min-width:80rpx;height:100%;margin:0;padding:0;line-height:1;" bindtap="decrease" hover-class="tap-active" disabled="{{disabled || value <= min}}" aria-label="减少数量">
+    <image class="stepper__icon" src="/assets/icons/minus.png" mode="aspectFit" />
+  </button>
+  <text class="stepper__value">{{value}}</text>
+  <button class="stepper__button stepper__button--plus {{disabled || value >= max ? 'stepper__button--disabled' : ''}}" style="width:80rpx;min-width:80rpx;height:100%;margin:0;padding:0;line-height:1;" bindtap="increase" hover-class="tap-active" disabled="{{disabled || value >= max}}" aria-label="增加数量">
+    <image class="stepper__icon stepper__icon--light" src="/assets/icons/plus-paper.png" mode="aspectFit" />
+  </button>
+</view>

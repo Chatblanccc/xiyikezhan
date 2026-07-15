@@ -1,0 +1,432 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum FulfillmentType {
+  DELIVERY
+  PICKUP
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID_WAITING_ACCEPTANCE
+  PREPARING
+  READY_FOR_PICKUP
+  READY_FOR_DELIVERY
+  DELIVERING
+  COMPLETED
+  CLOSED
+  REFUNDING
+  REFUNDED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PROCESSING
+  PAID
+  FAILED
+  REFUNDING
+  REFUNDED
+}
+
+enum RefundStatus {
+  REQUESTED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+enum QuoteStatus {
+  ACTIVE
+  CONSUMED
+  EXPIRED
+}
+
+enum StaffRole {
+  ADMIN
+  STORE_OPERATOR
+}
+
+enum StaffStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum WechatOperationKind {
+  SUBSCRIPTION_MESSAGE
+  SHIPPING_INFO
+}
+
+enum WechatOperationStatus {
+  PENDING
+  PROCESSING
+  SENT
+  DEAD_LETTER
+}
+
+model Store {
+  id                         String          @id @default(cuid())
+  name                       String          @db.VarChar(80)
+  slogan                     String          @db.VarChar(160)
+  addressText                String          @db.VarChar(255)
+  contactPhone               String          @db.VarChar(32)
+  businessHours              String          @db.VarChar(80)
+  isOpen                     Boolean         @default(true)
+  acceptingOrders            Boolean         @default(true)
+  estimatedMinutes           Int             @default(35)
+  deliveryFeeCents           Int             @default(0)
+  packagingFeeCents          Int             @default(0)
+  freeDeliveryThresholdCents Int?
+  promotionThresholdCents    Int?
+  promotionDiscountCents     Int             @default(0)
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+  categories                 Category[]
+  products                   Product[]
+  inventories                DailyInventory[]
+  deliveryZones              DeliveryZone[]
+  quotes                     Quote[]
+  orders                     Order[]
+  staff                      Staff[]
+  auditLogs                  AuditLog[]
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  storeId   String
+  name      String    @db.VarChar(50)
+  sortOrder Int       @default(0)
+  active    Boolean   @default(true)
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([storeId, active, sortOrder])
+}
+
+model Product {
+  id           String      @id @default(cuid())
+  storeId      String
+  categoryId   String
+  name         String      @db.VarChar(80)
+  description  String      @db.VarChar(500)
+  story        String      @db.Text
+  unitLabel    String      @default("个") @db.VarChar(12)
+  imageUrl     String      @db.VarChar(500)
+  monthlySales Int         @default(0)
+  isFeatured   Boolean     @default(false)
+  active       Boolean     @default(true)
+  sortOrder    Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  store        Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category     Category    @relation(fields: [categoryId], references: [id])
+  skus         Sku[]
+  quoteLines   QuoteLine[]
+  orderItems   OrderItem[]
+
+  @@index([storeId, active, sortOrder])
+}
+
+model Sku {
+  id             String           @id @default(cuid())
+  productId      String
+  name           String           @default("默认规格") @db.VarChar(80)
+  unitPriceCents Int
+  stockQuantity  Int              @default(0)
+  active         Boolean          @default(true)
+  isDefault      Boolean          @default(true)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  product        Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventories    DailyInventory[]
+  quoteLines     QuoteLine[]
+  orderItems     OrderItem[]
+
+  @@index([productId, active])
+}
+
+model DailyInventory {
+  id                String   @id @default(cuid())
+  storeId           String
+  skuId             String
+  inventoryDate     DateTime @db.Date
+  totalQuantity     Int
+  remainingQuantity Int
+  reservedQuantity  Int      @default(0)
+  soldQuantity      Int      @default(0)
+  version           Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  store             Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  sku               Sku      @relation(fields: [skuId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, skuId, inventoryDate])
+  @@index([storeId, inventoryDate])
+}
+
+model DeliveryZone {
+  id                String   @id @default(cuid())
+  storeId           String
+  name              String   @db.VarChar(80)
+  city              String?  @db.VarChar(80)
+  district          String?  @db.VarChar(80)
+  addressKeyword    String?  @db.VarChar(120)
+  minOrderCents     Int      @default(0)
+  additionalFeeCents Int     @default(0)
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  store             Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, active])
+}
+
+model Quote {
+  id                       String          @id @default(cuid())
+  storeId                  String
+  fulfillmentType          FulfillmentType
+  businessDate             DateTime        @db.Date
+  status                   QuoteStatus     @default(ACTIVE)
+  itemSubtotalCents        Int
+  packagingFeeCents        Int
+  deliveryFeeCents         Int
+  discountCents            Int
+  payableCents             Int
+  addressSnapshot          Json?
+  warnings                 Json
+  expiresAt                DateTime
+  createdAt                DateTime        @default(now())
+  consumedAt               DateTime?
+  store                    Store           @relation(fields: [storeId], references: [id])
+  lines                    QuoteLine[]
+  order                    Order?
+
+  @@index([storeId, expiresAt])
+}
+
+model QuoteLine {
+  id              String  @id @default(cuid())
+  quoteId         String
+  productId       String
+  skuId           String
+  name            String  @db.VarChar(80)
+  imageUrl        String  @db.VarChar(500)
+  unitPriceCents  Int
+  quantity        Int
+  subtotalCents   Int
+  quote           Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  product         Product @relation(fields: [productId], references: [id])
+  sku             Sku     @relation(fields: [skuId], references: [id])
+
+  @@index([quoteId])
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  wechatOpenId String?  @unique @db.VarChar(128)
+  nickname    String?   @db.VarChar(80)
+  phone       String?   @db.VarChar(32)
+  tokenVersion Int      @default(0)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  orders      Order[]
+}
+
+model Order {
+  id                    String          @id @default(cuid())
+  orderNumber           String          @unique @db.VarChar(32)
+  storeId               String
+  customerId            String?
+  quoteId               String          @unique
+  status                OrderStatus     @default(PENDING_PAYMENT)
+  paymentStatus         PaymentStatus   @default(UNPAID)
+  fulfillmentType       FulfillmentType
+  businessDate          DateTime        @db.Date
+  contactName           String          @db.VarChar(80)
+  contactPhone          String          @db.VarChar(32)
+  addressSnapshot       Json?
+  utensilRequired       Boolean         @default(false)
+  note                  String          @default("") @db.VarChar(500)
+  itemSubtotalCents     Int
+  packagingFeeCents     Int
+  deliveryFeeCents      Int
+  discountCents         Int
+  payableCents          Int
+  pickupCode            String?         @db.VarChar(12)
+  expectedAt            DateTime?
+  paymentExpiresAt      DateTime
+  acceptanceExpiresAt   DateTime?
+  closedReason          String?         @db.VarChar(200)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  store                 Store           @relation(fields: [storeId], references: [id])
+  customer              Customer?       @relation(fields: [customerId], references: [id])
+  quote                  Quote           @relation(fields: [quoteId], references: [id])
+  items                  OrderItem[]
+  payment                Payment?
+  refunds                Refund[]
+  fulfillment           Fulfillment?
+  events                 OrderEvent[]
+  wechatOperations       WechatOperation[]
+  idempotencyKeys        IdempotencyKey[]
+
+  @@index([storeId, status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([paymentExpiresAt, status])
+  @@index([acceptanceExpiresAt, status])
+}
+
+model OrderItem {
+  id               String  @id @default(cuid())
+  orderId          String
+  productId        String
+  skuId            String
+  name             String  @db.VarChar(80)
+  imageUrl         String  @db.VarChar(500)
+  unitPriceCents   Int
+  quantity         Int
+  subtotalCents    Int
+  order            Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product          Product @relation(fields: [productId], references: [id])
+  sku              Sku     @relation(fields: [skuId], references: [id])
+
+  @@index([orderId])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  orderId               String        @unique
+  provider              String        @db.VarChar(32)
+  outTradeNo            String        @unique @db.VarChar(64)
+  providerTransactionId String?       @unique @db.VarChar(128)
+  status                PaymentStatus @default(UNPAID)
+  amountCents           Int
+  paidAt                DateTime?
+  rawNotification       Json?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  order                 Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Refund {
+  id               String       @id @default(cuid())
+  orderId          String
+  outRefundNo      String       @unique @db.VarChar(64)
+  providerRefundId String?      @unique @db.VarChar(128)
+  amountCents      Int
+  orderStatusBeforeRefund OrderStatus
+  reason           String       @db.VarChar(300)
+  status           RefundStatus @default(REQUESTED)
+  requestedBy      String?      @db.VarChar(80)
+  retryCount       Int          @default(0)
+  nextRetryAt      DateTime?
+  deadLetteredAt   DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  order            Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, status])
+}
+
+model Fulfillment {
+  id           String          @id @default(cuid())
+  orderId      String          @unique
+  type         FulfillmentType
+  courierName  String?         @db.VarChar(80)
+  courierPhone String?         @db.VarChar(32)
+  dispatchedAt DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model OrderEvent {
+  id               String            @id @default(cuid())
+  orderId          String
+  type             String            @db.VarChar(64)
+  title            String            @db.VarChar(120)
+  detail           String?           @db.VarChar(500)
+  actorId          String?           @db.VarChar(80)
+  createdAt        DateTime          @default(now())
+  order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  wechatOperations WechatOperation[]
+
+  @@index([orderId, createdAt])
+}
+
+model WechatOperation {
+  id             String                @id @default(cuid())
+  orderId        String
+  orderEventId   String?
+  kind           WechatOperationKind
+  dedupeKey      String                @unique @db.VarChar(191)
+  status         WechatOperationStatus @default(PENDING)
+  attempts       Int                   @default(0)
+  nextRetryAt    DateTime              @default(now())
+  lockedAt       DateTime?
+  lastErrorCode  String?               @db.VarChar(80)
+  sentAt         DateTime?
+  deadLetteredAt DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  order          Order                 @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderEvent     OrderEvent?           @relation(fields: [orderEventId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextRetryAt])
+  @@index([orderId, kind])
+  @@unique([orderEventId, kind])
+}
+
+model IdempotencyKey {
+  id          String   @id @default(cuid())
+  scope       String   @db.VarChar(80)
+  key         String   @db.VarChar(128)
+  requestHash String   @db.Char(64)
+  orderId     String?
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  order       Order?   @relation(fields: [orderId], references: [id])
+
+  @@unique([scope, key])
+  @@index([expiresAt])
+}
+
+model Staff {
+  id           String      @id @default(cuid())
+  storeId      String
+  username     String      @unique @db.VarChar(80)
+  displayName  String      @db.VarChar(80)
+  role         StaffRole
+  status       StaffStatus @default(ACTIVE)
+  passwordHash String?     @db.VarChar(255)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  store        Store       @relation(fields: [storeId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  storeId    String
+  actorId    String   @db.VarChar(80)
+  actorRole  String   @db.VarChar(32)
+  action     String   @db.VarChar(100)
+  resource   String   @db.VarChar(100)
+  resourceId String   @db.VarChar(100)
+  beforeData Json?
+  afterData  Json?
+  requestId  String?  @db.VarChar(80)
+  createdAt  DateTime @default(now())
+  store      Store    @relation(fields: [storeId], references: [id])
+
+  @@index([storeId, createdAt])
+  @@index([actorId, createdAt])
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@xiyi/job-expire-unaccepted-orders",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs"
+}

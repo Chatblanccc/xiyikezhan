@@ -1,0 +1,13 @@
+{
+  "status": "development-only-pending-production-approval",
+  "source": "design/xiyi.pen",
+  "rules": [
+    "No Unsplash hotlinks are shipped in the mini program.",
+    "All production food photography requires ownership or commercial-use approval.",
+    "Generated source files remain in design/images; optimized derivatives are created by scripts/prepare-assets.py."
+  ],
+  "unusedSourceFiles": [
+    "generated-1784088189015.png",
+    "generated-1784088191562.png"
+  ]
+}

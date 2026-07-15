@@ -1,0 +1,186 @@
+.profile-page {
+  padding: 0 28rpx calc(150rpx + env(safe-area-inset-bottom));
+}
+
+.profile-page__navigation {
+  margin-right: -28rpx;
+  margin-left: -28rpx;
+}
+
+.profile-hero {
+  display: flex;
+  min-height: 150rpx;
+  margin-top: 8rpx;
+  align-items: center;
+}
+
+.profile-hero__avatar {
+  width: 112rpx;
+  height: 112rpx;
+  flex: none;
+  border: 4rpx solid var(--card);
+  border-radius: 50%;
+  box-shadow: 0 8rpx 24rpx rgba(43, 41, 37, 0.12);
+}
+
+.profile-hero__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 18rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.profile-hero__greeting {
+  margin-bottom: 8rpx;
+  color: var(--ink);
+  font-size: 38rpx;
+  font-weight: 600;
+}
+
+.profile-hero__edit {
+  display: flex;
+  min-width: 160rpx;
+  width: 160rpx;
+  height: 68rpx;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 1rpx solid var(--green);
+  border-radius: 22rpx;
+  color: var(--green);
+  font-size: 22rpx;
+  font-weight: 600;
+  background: transparent;
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.profile-notice {
+  display: flex;
+  min-height: 150rpx;
+  margin-top: 18rpx;
+  flex-direction: column;
+  justify-content: center;
+  padding: 26rpx 30rpx;
+  border-radius: 26rpx;
+  background: var(--green);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 21rpx;
+  line-height: 1.6;
+}
+
+.profile-notice .brand-serif {
+  margin-bottom: 8rpx;
+  color: #FFFFFF;
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.profile-section-title {
+  display: block;
+  margin: 34rpx 0 16rpx;
+  font-size: 31rpx;
+  font-weight: 600;
+}
+
+.service-list {
+  overflow: hidden;
+  border: 1rpx solid var(--line);
+  border-radius: 26rpx;
+  background: var(--card);
+}
+
+.service-row {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  min-height: 126rpx;
+  align-items: center;
+  margin: 0;
+  padding: 18rpx 24rpx;
+  border: 0;
+  border-bottom: 1rpx solid var(--line);
+  background: transparent;
+  text-align: left;
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.service-row--last {
+  border-bottom: 0;
+}
+
+.service-row__icon {
+  display: flex;
+  width: 76rpx;
+  height: 76rpx;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #E9E1D2;
+}
+
+.service-row__icon-image {
+  width: 34rpx;
+  height: 34rpx;
+}
+
+.service-row__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 18rpx;
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.service-row__description {
+  margin-top: 6rpx;
+  color: var(--muted);
+  font-size: 20rpx;
+  font-weight: 400;
+}
+
+.service-row__arrow {
+  width: 30rpx;
+  height: 30rpx;
+  opacity: 0.55;
+}
+
+.delete-account {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  height: 92rpx;
+  margin-top: 28rpx;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1rpx solid #E1B7AC;
+  border-radius: 22rpx;
+  color: var(--red);
+  font-size: 24rpx;
+  background: transparent;
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.delete-account__icon {
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 10rpx;
+}
+
+.profile-version {
+  display: block;
+  margin-top: 28rpx;
+  color: var(--muted);
+  text-align: center;
+  font-size: 19rpx;
+}

@@ -1,0 +1,76 @@
+<view class="page-shell cart-page">
+  <navigation-bar class="cart-page__navigation" title="购物车" />
+
+  <view class="cart-toolbar">
+    <text class="cart-toolbar__title brand-serif">我的餐篮</text>
+    <button wx:if="{{lines.length > 0}}" class="cart-toolbar__manage" style="min-width:96rpx;height:72rpx;margin:0;padding:0;line-height:1;" bindtap="toggleEditing">{{editing ? '完成' : '管理'}}</button>
+  </view>
+
+  <view class="fulfillment-card">
+    <image class="fulfillment-card__icon" src="/assets/icons/store-paper.png" mode="aspectFit" />
+    <view class="fulfillment-card__copy">
+      <text class="fulfillment-card__name">{{store.name}}</text>
+      <text class="fulfillment-card__summary">{{deliverySummary}}</text>
+    </view>
+    <text class="fulfillment-card__status">{{storeCanOrder ? '营业中' : '暂停接单'}}</text>
+  </view>
+
+  <state-view wx:if="{{lines.length === 0}}" type="empty" title="餐篮里还是空的" description="一笼热气腾腾的鲜包，正等你来挑" action-text="去点餐" bind:action="backToMenu" />
+
+  <block wx:else>
+    <view class="cart-list">
+      <view wx:for="{{lines}}" wx:key="productId" class="cart-line">
+        <button class="cart-line__check {{item.selected ? 'cart-line__check--selected' : ''}}" style="width:64rpx;min-width:64rpx;height:96rpx;margin:0;padding:0;line-height:1;" data-id="{{item.productId}}" bindtap="toggleItem" aria-label="选择{{item.product.name}}">
+          <image wx:if="{{item.selected}}" class="cart-line__check-icon" src="/assets/icons/circle-check-paper.png" mode="aspectFit" />
+        </button>
+        <image class="cart-line__image" src="{{item.product.image}}" mode="aspectFill" />
+        <view class="cart-line__content">
+          <text class="cart-line__name brand-serif">{{item.product.name}}</text>
+          <text class="cart-line__detail">按个计价 · 当日现蒸</text>
+          <text class="cart-line__price">{{item.subtotalText}}</text>
+        </view>
+        <quantity-stepper class="cart-line__stepper" compact="{{true}}" value="{{item.quantity}}" min="0" max="20" data-id="{{item.productId}}" bind:change="changeQuantity" />
+      </view>
+    </view>
+
+    <view class="cart-fees">
+      <text>商品 {{quote.itemTotalText}}</text>
+      <text>包装 {{quote.packagingFeeText}}</text>
+      <text>配送 {{quote.deliveryFeeText}}</text>
+      <text wx:if="{{quote.discountCents > 0}}" class="cart-fees__discount">门店满减 −{{quote.discountText}}</text>
+    </view>
+
+    <view wx:if="{{recommendations.length > 0}}" class="recommendations">
+      <view class="recommendations__heading">
+        <text>顺手加购</text>
+        <text class="recommendations__hint">搭配一份更暖胃</text>
+      </view>
+      <view class="recommendations__grid">
+        <product-card
+          wx:for="{{recommendations}}"
+          wx:key="id"
+          product="{{item}}"
+          bind:add="addRecommendation"
+          bind:open="openProduct"
+        />
+      </view>
+    </view>
+  </block>
+
+  <view wx:if="{{lines.length > 0}}" class="cart-bottom">
+    <button class="cart-bottom__select" style="min-width:0;height:80rpx;margin:0;padding:0;line-height:1;" bindtap="toggleAll">
+      <view class="cart-bottom__check {{allSelected ? 'cart-bottom__check--selected' : ''}}">
+        <image wx:if="{{allSelected}}" class="cart-bottom__check-icon" src="/assets/icons/circle-check-green.png" mode="aspectFit" />
+      </view>
+      <text>全选</text>
+    </button>
+    <button wx:if="{{editing}}" class="cart-bottom__delete" style="width:240rpx;min-width:240rpx;height:84rpx;margin:0;padding:0;line-height:1;" bindtap="removeSelected">删除所选</button>
+    <block wx:else>
+      <view class="cart-bottom__total">
+        <text>合计</text>
+        <text class="cart-bottom__amount">{{quote.payableText}}</text>
+      </view>
+      <button class="cart-bottom__checkout" style="width:240rpx;min-width:240rpx;height:84rpx;margin:0;padding:0;line-height:1;" bindtap="checkout" hover-class="tap-active">去结算</button>
+    </block>
+  </view>
+</view>

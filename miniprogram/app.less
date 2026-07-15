@@ -1,0 +1,63 @@
+page {
+  --paper: #F7F2E8;
+  --card: #FFFDF8;
+  --green: #173D32;
+  --red: #C94A32;
+  --gold: #B8965A;
+  --ink: #2B2925;
+  --muted: #81786B;
+  --line: #DED6C8;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+view,
+scroll-view,
+button,
+input,
+textarea,
+image {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+button::after {
+  border: 0;
+}
+
+.brand-serif {
+  font-family: "Noto Serif SC", "Songti SC", STSong, serif;
+}
+
+.page-shell {
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.card-surface {
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+}
+
+.tap-active {
+  opacity: 0.72;
+}
+
+.safe-bottom-space {
+  height: calc(32rpx + env(safe-area-inset-bottom));
+}

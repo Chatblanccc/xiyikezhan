@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: xiyi_ci
+          MYSQL_USER: xiyi
+          MYSQL_PASSWORD: xiyi_ci_password
+          MYSQL_ROOT_PASSWORD: root_ci_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uxiyi -pxiyi_ci_password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: mysql://xiyi:xiyi_ci_password@127.0.0.1:3306/xiyi_ci
+      ADMIN_JWT_SECRET: ci-admin-secret-at-least-32-characters
+      CUSTOMER_JWT_SECRET: ci-customer-secret-at-least-32-chars
+      INTERNAL_JOB_TOKEN: ci-job-token-at-least-32-characters
+      PAYMENT_PROVIDER: mock
+      ALLOW_DEV_AUTH: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @xiyi/api prisma:validate
+      - run: pnpm --filter @xiyi/api prisma:deploy
+      - run: pnpm --filter @xiyi/api prisma:seed
+      - run: pnpm check
+      - run: pnpm --filter @xiyi/api test:integration
+      - name: Verify production admin build gate
+        run: pnpm --filter @xiyi/admin build:production
+        env:
+          VITE_API_BASE_URL: https://api.ci.example.invalid
+          VITE_ENABLE_MOCK_FALLBACK: "false"
+      - name: Verify generated OpenAPI is committed
+        run: git diff --exit-code -- services/api/openapi.json
+
+  dependency-scan:
+    name: Dependency vulnerability scan
+    permissions:
+      contents: read
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.3.8
+    with:
+      scan-args: |-
+        --lockfile=pnpm-lock.yaml
+      upload-sarif: false
+      fail-on-vuln: true

@@ -1,0 +1,51 @@
+<view class="page-shell profile-page">
+  <navigation-bar class="profile-page__navigation" title="我的" title-align="left" back="{{false}}" />
+
+  <view class="profile-hero">
+    <image class="profile-hero__avatar" src="/assets/images/profile-avatar.jpg" mode="aspectFill" />
+    <view class="profile-hero__copy">
+      <text class="profile-hero__greeting brand-serif">{{accountDeleted ? '你尚未登录' : '早上好，' + nickname}}</text>
+      <text>{{accountDeleted ? '可继续浏览，结算时将重新登录' : '今日也要好好吃早餐'}}</text>
+    </view>
+    <button wx:if="{{!accountDeleted}}" class="profile-hero__edit" style="width:160rpx;min-width:160rpx;height:68rpx;margin:0;padding:0;line-height:1;" bindtap="editProfile" hover-class="tap-active">编辑资料</button>
+  </view>
+
+  <view class="profile-notice">
+    <text class="brand-serif">安心点餐</text>
+    <text>资料仅在结算与履约确有需要时收集，你可以随时管理地址或申请注销账号。</text>
+  </view>
+
+  <text class="profile-section-title">我的服务</text>
+  <view class="service-list">
+    <button class="service-row" style="width:100%;min-width:0;min-height:126rpx;margin:0;padding:18rpx 24rpx;line-height:1;" bindtap="openAddresses" hover-class="tap-active">
+      <view class="service-row__icon"><image class="service-row__icon-image" src="/assets/icons/map-pin.png" mode="aspectFit" /></view>
+      <view class="service-row__copy"><text>收货地址</text><text class="service-row__description">管理外送地址与联系方式</text></view>
+      <image class="service-row__arrow" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+    </button>
+
+    <button class="service-row" style="width:100%;min-width:0;min-height:126rpx;margin:0;padding:18rpx 24rpx;line-height:1;" open-type="contact" hover-class="tap-active">
+      <view class="service-row__icon"><image class="service-row__icon-image" src="/assets/icons/headset.png" mode="aspectFit" /></view>
+      <view class="service-row__copy"><text>联系客服</text><text class="service-row__description">营业时间 {{businessHours}}</text></view>
+      <image class="service-row__arrow" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+    </button>
+
+    <button class="service-row" style="width:100%;min-width:0;min-height:126rpx;margin:0;padding:18rpx 24rpx;line-height:1;" data-section="service" bindtap="openPrivacy" hover-class="tap-active">
+      <view class="service-row__icon"><image class="service-row__icon-image" src="/assets/icons/file-text.png" mode="aspectFit" /></view>
+      <view class="service-row__copy"><text>服务协议</text><text class="service-row__description">点餐、配送与退款说明</text></view>
+      <image class="service-row__arrow" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+    </button>
+
+    <button class="service-row service-row--last" style="width:100%;min-width:0;min-height:126rpx;margin:0;padding:18rpx 24rpx;line-height:1;" data-section="privacy" bindtap="openPrivacy" hover-class="tap-active">
+      <view class="service-row__icon"><image class="service-row__icon-image" src="/assets/icons/shield-check.png" mode="aspectFit" /></view>
+      <view class="service-row__copy"><text>隐私指引</text><text class="service-row__description">了解个人信息的使用方式</text></view>
+      <image class="service-row__arrow" src="/assets/icons/chevron-right.png" mode="aspectFit" />
+    </button>
+  </view>
+
+  <button wx:if="{{!accountDeleted}}" class="delete-account" style="width:100%;min-width:0;height:92rpx;margin:28rpx 0 0;padding:0;line-height:1;" bindtap="requestAccountDeletion" loading="{{deleting}}" disabled="{{deleting}}" hover-class="tap-active">
+    <image class="delete-account__icon" src="/assets/icons/trash-2.png" mode="aspectFit" />
+    <text>账号注销</text>
+  </button>
+
+  <text class="profile-version">{{remoteMode ? '希夷客栈 · v0.1' : '希夷客栈 · 开发隔离环境 v0.1'}}</text>
+</view>

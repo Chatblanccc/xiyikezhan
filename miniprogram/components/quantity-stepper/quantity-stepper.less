@@ -1,0 +1,64 @@
+.stepper {
+  display: flex;
+  overflow: hidden;
+  width: 224rpx;
+  height: 88rpx;
+  align-items: center;
+  border-radius: 8rpx;
+  background: var(--card);
+}
+
+.stepper--compact {
+  width: 196rpx;
+  height: 72rpx;
+}
+
+.stepper__button {
+  display: flex;
+  min-width: 0;
+  width: 80rpx;
+  height: 100%;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.stepper__button::after {
+  border: 0;
+}
+
+.stepper__button--plus {
+  background: var(--green);
+}
+
+.stepper__button--disabled {
+  opacity: 0.42;
+}
+
+.stepper__icon {
+  width: 30rpx;
+  height: 30rpx;
+  opacity: 0.6;
+}
+
+.stepper__icon--light {
+  opacity: 1;
+}
+
+.stepper__value {
+  min-width: 64rpx;
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.stepper--disabled {
+  opacity: 0.58;
+}

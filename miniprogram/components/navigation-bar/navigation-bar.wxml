@@ -1,0 +1,26 @@
+<view wx:if="{{show}}" class="nav-shell {{overlay ? 'nav-shell--overlay' : ''}} {{extClass}}" style="height: {{navHeight}}px;">
+  <view class="nav-inner" style="height: {{navHeight}}px; padding-top: {{statusBarHeight}}px; background: {{background}}; color: {{color}};">
+    <view class="nav-side nav-side--left" style="width: {{sideWidth}}px; height: {{contentHeight}}px;">
+      <button wx:if="{{back}}" class="nav-icon-button" style="width:80rpx;min-width:80rpx;height:80rpx;margin:0;padding:0;line-height:1;" bindtap="back" hover-class="tap-active" aria-label="返回">
+        <image class="nav-icon" src="/assets/icons/chevron-left.png" mode="aspectFit" />
+      </button>
+      <button wx:if="{{homeButton}}" class="nav-icon-button" style="width:80rpx;min-width:80rpx;height:80rpx;margin:0;padding:0;line-height:1;" bindtap="home" hover-class="tap-active" aria-label="返回首页">
+        <image class="nav-icon" src="/assets/icons/home.png" mode="aspectFit" />
+      </button>
+      <slot wx:if="{{!back && !homeButton}}" name="left"></slot>
+    </view>
+
+    <view class="nav-center {{titleAlign === 'left' ? 'nav-center--left' : ''}}" style="height: {{contentHeight}}px; padding-left: {{titleAlign === 'left' ? 16 : sideWidth}}px; padding-right: {{sideWidth}}px;">
+      <view wx:if="{{loading}}" class="nav-loading" aria-role="alert" aria-label="加载中"></view>
+      <view wx:if="{{title}}" class="nav-title-wrap">
+        <text class="nav-title {{titleAlign === 'left' ? 'nav-title--brand' : ''}}">{{title}}</text>
+        <text wx:if="{{subtitle}}" class="nav-subtitle">{{subtitle}}</text>
+      </view>
+      <slot wx:else name="center"></slot>
+    </view>
+
+    <view class="nav-side nav-side--right" style="width: {{sideWidth}}px; height: {{contentHeight}}px;">
+      <slot name="right"></slot>
+    </view>
+  </view>
+</view>

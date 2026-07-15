@@ -1,0 +1,11 @@
+packages:
+  - admin
+  - services/*
+  - packages/*
+  - cloudbase/functions/*
+
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma

@@ -1,0 +1,11 @@
+<view class="bottom-action-bar">
+  <view wx:if="{{priceText}}" class="bottom-action-bar__price-wrap">
+    <text class="bottom-action-bar__label">{{priceLabel}}</text>
+    <text class="bottom-action-bar__price">{{priceText}}</text>
+    <text wx:if="{{note}}" class="bottom-action-bar__note">{{note}}</text>
+  </view>
+  <view class="bottom-action-bar__buttons">
+    <button wx:if="{{secondaryText}}" class="bottom-action-bar__button bottom-action-bar__button--secondary" style="min-width:300rpx;height:88rpx;margin:0;padding:0 24rpx;line-height:1;" bindtap="secondary" hover-class="tap-active">{{secondaryText}}</button>
+    <button class="bottom-action-bar__button bottom-action-bar__button--primary {{disabled ? 'bottom-action-bar__button--disabled' : ''}}" style="min-width:300rpx;height:88rpx;margin:0;padding:0 24rpx;line-height:1;" bindtap="primary" hover-class="tap-active" disabled="{{disabled}}">{{primaryText}}</button>
+  </view>
+</view>

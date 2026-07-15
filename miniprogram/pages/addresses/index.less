@@ -1,0 +1,198 @@
+.addresses-page {
+  padding: 0 28rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.addresses-page__navigation {
+  margin-right: -28rpx;
+  margin-left: -28rpx;
+}
+
+.address-actions {
+  display: flex;
+  height: 88rpx;
+  margin: 18rpx 0 24rpx;
+  gap: 16rpx;
+}
+
+.address-actions__button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid var(--green);
+  border-radius: 22rpx;
+  color: var(--green);
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.address-actions__wechat {
+  background: var(--green) !important;
+  color: #FFFFFF !important;
+}
+
+.address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.address-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 244rpx;
+  padding: 24rpx 26rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+  background: var(--card);
+  text-align: left;
+}
+
+.address-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.address-card__label,
+.address-card__default,
+.address-card__out {
+  display: inline-flex;
+  height: 42rpx;
+  align-items: center;
+  padding: 0 14rpx;
+  border-radius: 21rpx;
+  background: #E9E1D2;
+  color: var(--green);
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.address-card__default {
+  background: #E3EAE5;
+}
+
+.address-card__out {
+  margin-left: auto;
+  background: #F6E3DE;
+  color: var(--red);
+}
+
+.address-card__address,
+.address-card__contact {
+  display: block;
+}
+
+.address-card__address {
+  margin-top: 18rpx;
+  font-size: 29rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.address-card__contact {
+  margin-top: 8rpx;
+  color: var(--muted);
+  font-size: 23rpx;
+}
+
+.address-card__actions {
+  display: flex;
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--line);
+  justify-content: flex-end;
+  gap: 12rpx;
+}
+
+.address-card__action {
+  height: 56rpx;
+  padding: 0 18rpx;
+  color: var(--green);
+  font-size: 22rpx;
+}
+
+.address-card__action--delete {
+  color: var(--red);
+}
+
+.address-form {
+  margin-top: 18rpx;
+  padding: 30rpx 26rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 26rpx;
+  background: var(--card);
+}
+
+.address-form__title {
+  display: block;
+  margin-bottom: 20rpx;
+  font-size: 38rpx;
+  font-weight: 600;
+}
+
+.address-form__field,
+.address-form__switch {
+  display: flex;
+  min-height: 96rpx;
+  align-items: center;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.address-form__label,
+.address-form__switch-label {
+  width: 150rpx;
+  flex: none;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.address-form__input {
+  min-width: 0;
+  flex: 1;
+  font-size: 24rpx;
+}
+
+.address-form__field--detail {
+  min-height: 136rpx;
+  align-items: flex-start;
+  padding: 26rpx 0;
+}
+
+.address-form__textarea {
+  min-height: 86rpx;
+  line-height: 1.6;
+}
+
+.address-form__switch {
+  justify-content: space-between;
+}
+
+.address-form__switch-label {
+  width: auto;
+}
+
+.address-form__buttons {
+  display: flex;
+  height: 88rpx;
+  margin-top: 28rpx;
+  gap: 16rpx;
+}
+
+.address-form__button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid var(--green);
+  border-radius: 22rpx;
+  color: var(--green);
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.address-form__button--primary {
+  background: var(--green);
+  color: #FFFFFF;
+}

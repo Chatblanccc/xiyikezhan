@@ -1,0 +1,17 @@
+<view class="tab-bar">
+  <view class="tab-bar__inner">
+    <button
+      wx:for="{{list}}"
+      wx:key="pagePath"
+      class="tab-bar__item {{selected === index ? 'tab-bar__item--active' : ''}}"
+      style="width:180rpx;min-width:0;height:88rpx;margin:0;padding:0;line-height:1;"
+      data-index="{{index}}"
+      bindtap="switchTab"
+      hover-class="tap-active"
+      aria-label="{{item.text}}"
+    >
+      <image class="tab-bar__icon" src="{{item.icon}}" mode="aspectFit" />
+      <text class="tab-bar__label">{{item.text}}</text>
+    </button>
+  </view>
+</view>

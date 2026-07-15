@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
+    "state-view": "/components/state-view/state-view",
+    "bottom-action-bar": "/components/bottom-action-bar/bottom-action-bar"
+  }
+}

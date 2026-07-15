@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
+    "status-badge": "/components/status-badge/status-badge",
+    "state-view": "/components/state-view/state-view",
+    "bottom-action-bar": "/components/bottom-action-bar/bottom-action-bar"
+  }
+}

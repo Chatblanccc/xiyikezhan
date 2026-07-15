@@ -1,0 +1,15 @@
+<view class="product-card {{product.soldOut ? 'product-card--sold-out' : ''}}" bindtap="openDetail" hover-class="tap-active">
+  <view class="product-card__media">
+    <image class="product-card__image" src="{{product.image}}" mode="aspectFill" lazy-load="true" />
+    <text wx:if="{{product.soldOut}}" class="product-card__sold-out">今日售罄</text>
+  </view>
+  <view class="product-card__content">
+    <text class="product-card__name">{{product.name}}</text>
+    <text class="product-card__tagline">{{product.tagline}}</text>
+    <text class="product-card__price">{{product.priceText}}</text>
+  </view>
+  <button wx:if="{{!product.soldOut}}" class="product-card__add" style="width:72rpx;min-width:72rpx;height:72rpx;margin:0;padding:0;line-height:1;" catchtap="addToCart" hover-class="tap-active" aria-label="加购{{product.name}}">
+    <image class="product-card__add-icon" src="/assets/icons/plus-paper.png" mode="aspectFit" />
+  </button>
+  <view wx:if="{{quantity > 0}}" class="product-card__quantity">{{quantity}}</view>
+</view>

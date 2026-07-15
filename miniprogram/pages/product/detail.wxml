@@ -1,0 +1,54 @@
+<view class="page-shell detail-page">
+  <navigation-bar ext-class="detail-nav" title="商品详情" color="#FFFFFF" background="transparent" overlay="{{true}}" />
+
+  <state-view wx:if="{{loading}}" type="loading" title="正在端上鲜味" description="商品详情马上就好" />
+  <state-view wx:elif="{{notFound}}" type="error" title="这款点心暂时不见了" description="可能已经下架，返回菜单看看其他现蒸点心" action-text="返回首页" bind:action="backToMenu" />
+
+  <block wx:else>
+    <view class="detail-hero">
+      <image class="detail-hero__image" src="{{product.detailImage}}" mode="aspectFill" />
+      <view class="detail-hero__fade"></view>
+      <text class="detail-hero__stamp">每日现包</text>
+      <text class="detail-hero__index">1 / 1</text>
+    </view>
+
+    <view class="detail-content">
+      <text class="detail-content__eyebrow">每日现包</text>
+      <text class="detail-content__title brand-serif">{{product.name}}</text>
+      <text class="detail-content__subtitle">{{product.description}}</text>
+      <view class="detail-content__price-row">
+        <view>
+          <text class="detail-content__price">{{product.priceText}}</text>
+          <text class="detail-content__unit"> / 个</text>
+        </view>
+        <text class="detail-content__sales">月售{{product.monthlySales}}</text>
+      </view>
+
+      <view class="detail-divider"></view>
+      <view class="detail-quantity">
+        <view>
+          <text class="detail-quantity__label">购买数量</text>
+          <text class="detail-quantity__note">按个计价，现点现蒸</text>
+        </view>
+        <quantity-stepper value="{{quantity}}" min="1" max="20" disabled="{{product.soldOut}}" bind:change="onQuantityChange" />
+      </view>
+      <view class="detail-divider"></view>
+
+      <text class="detail-story__title brand-serif">制作故事</text>
+      <text class="detail-story__body">{{product.craftStory}}</text>
+
+      <state-view wx:if="{{product.soldOut}}" type="soldout" title="今日这笼已售罄" description="明早会重新开蒸，先看看其他点心吧" action-text="返回菜单" bind:action="backToMenu" />
+      <state-view wx:elif="{{!storeCanOrder}}" type="error" title="门店当前暂停接单" description="仍可浏览商品，恢复营业后即可加购。" action-text="返回菜单" bind:action="backToMenu" />
+    </view>
+
+    <bottom-action-bar
+      wx:if="{{!product.soldOut}}"
+      price-label="小计"
+      price-text="{{totalText}}"
+      note="按个计价"
+      primary-text="加入购物车"
+      disabled="{{!storeCanOrder}}"
+      bind:primary="addToCart"
+    />
+  </block>
+</view>
