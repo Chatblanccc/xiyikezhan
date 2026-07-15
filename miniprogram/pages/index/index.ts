@@ -23,6 +23,7 @@ Page({
     cartCount: 0,
     cartTotalText: '¥0',
     cartHint: '配送费另计',
+    productScrollTop: 0,
     loading: true,
     error: false,
     errorTitle: '菜单暂时走丢了',
@@ -142,7 +143,7 @@ Page({
     wx.navigateTo({ url: '/pages/cart/index' })
   },
   scrollToMenu() {
-    wx.pageScrollTo({ selector: '#menu', duration: 300 })
+    this.setData({ productScrollTop: 0 })
   },
   retry() {
     this.loadCatalog()

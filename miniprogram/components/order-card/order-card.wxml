@@ -4,7 +4,7 @@
       <image class="order-card__store-icon" src="/assets/icons/store.png" mode="aspectFit" />
       <text>{{order.storeName}}</text>
     </view>
-    <status-badge label="{{order.statusLabel}}" tone="{{order.statusTone}}" />
+    <status-badge label="{{order.statusLabel || ''}}" tone="{{order.statusTone || 'muted'}}" />
   </view>
   <view class="order-card__previews">
     <image wx:for="{{order.previewImages}}" wx:key="*this" class="order-card__preview" src="{{item}}" mode="aspectFill" lazy-load="true" />

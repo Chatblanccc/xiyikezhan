@@ -9,7 +9,7 @@
         <text class="order-status-summary__title brand-serif">{{statusTitle}}</text>
         <text class="order-status-summary__description">{{statusDescription}}</text>
       </view>
-      <status-badge label="{{order.statusLabel}}" tone="{{order.statusTone}}" />
+      <status-badge label="{{order.statusLabel || ''}}" tone="{{order.statusTone || 'muted'}}" />
     </view>
 
     <view class="fulfillment-summary">

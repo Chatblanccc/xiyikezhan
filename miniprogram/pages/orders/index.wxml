@@ -1,5 +1,7 @@
 <view class="page-shell orders-page">
-  <navigation-bar title="我的订单" title-align="left" back="{{false}}" />
+  <view class="orders-nav">
+    <navigation-bar title="我的订单" title-align="left" back="{{false}}" />
+  </view>
 
   <scroll-view class="order-filters" scroll-x enhanced show-scrollbar="{{false}}">
     <view class="order-filters__inner">
@@ -14,21 +16,30 @@
     </view>
   </scroll-view>
 
-  <state-view wx:if="{{loading}}" type="loading" title="正在整理订单" description="每一笼进度都在这里" />
-  <state-view wx:elif="{{configurationError}}" type="error" title="交易服务尚未开放" description="{{configurationError}}" />
-  <state-view wx:elif="{{visibleOrders.length === 0}}" type="empty" title="这里还没有订单" description="换个状态看看，或去首页挑一份热气腾腾的早餐" action-text="去点餐" bind:action="browseMenu" />
+  <scroll-view
+    class="orders-scroll"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    lower-threshold="120"
+    bindscrolltolower="onReachBottom"
+  >
+    <state-view wx:if="{{loading}}" type="loading" title="正在整理订单" description="每一笼进度都在这里" />
+    <state-view wx:elif="{{configurationError}}" type="error" title="交易服务尚未开放" description="{{configurationError}}" />
+    <state-view wx:elif="{{visibleOrders.length === 0}}" type="empty" title="这里还没有订单" description="换个状态看看，或去首页挑一份热气腾腾的早餐" action-text="去点餐" bind:action="browseMenu" />
 
-  <view wx:else class="orders-list">
-    <order-card
-      wx:for="{{visibleOrders}}"
-      wx:key="id"
-      order="{{item}}"
-      bind:open="openOrder"
-      bind:action="handleAction"
-    />
-    <view class="orders-note">
-      <image class="orders-note__icon" src="/assets/icons/refresh-cw.png" mode="aspectFit" />
-      <text>订单状态会随商家制作与配送进度更新</text>
+    <view wx:else class="orders-list">
+      <order-card
+        wx:for="{{visibleOrders}}"
+        wx:key="id"
+        order="{{item}}"
+        bind:open="openOrder"
+        bind:action="handleAction"
+      />
+      <view class="orders-note">
+        <image class="orders-note__icon" src="/assets/icons/refresh-cw.png" mode="aspectFit" />
+        <text>订单状态会随商家制作与配送进度更新</text>
+      </view>
     </view>
-  </view>
+  </scroll-view>
 </view>
